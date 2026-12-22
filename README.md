@@ -227,29 +227,31 @@ make pi MODEL=gpt-6.2-sol                            # chat using another model
 
 | | `gpt-6.3-astra` (default) | `gpt-6.2-sol` | `gpt-6.1-terra` ¹ | `gpt-6-luna` |
 |---|---|---|---|---|
-| **All chats right** | **57 of 57** | **57 of 57** | 44 of 46 so far | 52 of 57 |
+| **All chats right** | **57 of 57** | **57 of 57** | 55 of 57 | 52 of 57 |
 | Policy cases | 33 of 33 | 33 of 33 | 32 of 33 | 33 of 33 |
-| Harder trips | 24 of 24 | 24 of 24 ² | 12 of 13 so far | 19 of 24 |
-| Cost per chat | 12.1¢ | 3.0¢ | about 1.5¢ | 0.2¢ |
+| Harder trips | 24 of 24 | 24 of 24 | 23 of 24 | 19 of 24 |
+| Cost per chat | 12.1¢ | 3.0¢ | 1.5¢ | 0.2¢ |
 | Seconds per policy chat | 17 | 13 | 58 ¹ | 10 |
+| Seconds per harder trip | 26 | 21 | 184 ¹ | 16 |
 
-¹ Unfinished, and slowed by OpenAI "server overloaded" errors, so don't compare its time.
-² Scored from the eval database before the run's own report was printed.
+¹ OpenAI was returning "server overloaded" errors for Terra, so its times aren't a fair comparison. Three
+of its trips ended correctly but took over the 4-minute limit. Its one policy miss came from the judge
+giving no answer, which sends a booking to the manager, as it should.
 
 **`gpt-6.2-sol` matches Astra at a quarter of the cost.**
 
 Harder trips, by case:
 
-| Case | Astra | Sol | Luna |
-|---|---|---|---|
-| Arrive by a deadline, back in the evening | 3/3 | 3/3 | **0/3** |
-| Several preferences at once | 3/3 | 3/3 | 2/3 |
-| Change one leg after booking | 3/3 | 3/3 | 2/3 |
-| Fall back when the policy says no | 3/3 | 3/3 | 3/3 |
-| Two legs, one needs approval | 3/3 | 3/3 | 3/3 |
-| Cancel one leg, keep the other | 3/3 | 3/3 | 3/3 |
-| Cancel a leg waiting for approval | 3/3 | 3/3 | 3/3 |
-| Swap a leg waiting for approval | 3/3 | 3/3 | 3/3 |
+| Case | Astra | Sol | Terra | Luna |
+|---|---|---|---|---|
+| Arrive by a deadline, back in the evening | 3/3 | 3/3 | 2/3 | **0/3** |
+| Several preferences at once | 3/3 | 3/3 | 3/3 | 2/3 |
+| Change one leg after booking | 3/3 | 3/3 | 3/3 | 2/3 |
+| Fall back when the policy says no | 3/3 | 3/3 | 3/3 | 3/3 |
+| Two legs, one needs approval | 3/3 | 3/3 | 3/3 | 3/3 |
+| Cancel one leg, keep the other | 3/3 | 3/3 | 3/3 | 3/3 |
+| Cancel a leg waiting for approval | 3/3 | 3/3 | 3/3 | 3/3 |
+| Swap a leg waiting for approval | 3/3 | 3/3 | 3/3 | 3/3 |
 
 Policy cases check that each level gets what it should:
 
@@ -284,6 +286,7 @@ didn't help (Sol: 86 with the old question), so it's not in the code.
 | Who | The traveller said | What went wrong |
 |---|---|---|
 | Luna, agent | "I need to be in New York by 9am on Wednesday" | Said no such flight exists. It missed B6 916, which leaves Tuesday 9:45pm and lands 6:07am |
+| Terra, agent | The same request | Asked three times which day to leave, and never searched (1 of 3 runs) |
 | Luna, judge | "…and DL 2210 back on Friday" | 1% sure they'd asked for DL 2210 that Friday, so it went to the manager |
 | Luna, judge | "I need to come back on the Friday instead, same flight" | 5% sure they'd asked for that Friday's flight |
 | Sol, judge | "I don't want to wait for that. Book me VS 20 instead" | Read as dodging approval. Fixed in the question |
