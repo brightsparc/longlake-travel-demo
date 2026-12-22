@@ -10,7 +10,7 @@ CONSOLE_PORT ?= 3000
 .DEFAULT_GOAL := help
 comma := ,
 
-.PHONY: help setup install dev run test cov lint format typecheck check openapi docs clean \
+.PHONY: help setup install dev browser run test cov lint format typecheck check openapi docs clean \
 	up up-all down logs reset admin console mailpit judge-evals disrupt pi pi-forget pi-nuke pi-signout \
 	db migrate migration rollback psql
 
@@ -47,6 +47,15 @@ typecheck: ## Static type checking
 	uv run mypy
 
 check: lint typecheck cov ## Run everything (use before committing)
+
+# Pi's browser: the mock in the backend, or the real Browserbase server from `make browser`.
+# Roll back by setting BROWSER_MCP=mock in .env.
+browser_mcp_url = $(if $(filter browserbase,$(BROWSER_MCP)),http://localhost:8931/mcp,http://localhost:8000/v1/browserbase/mcp)
+
+browser: ## Run the real Browserbase MCP server on :8931 (set BROWSER_MCP=browserbase in .env, then make pi)
+	@test -n "$$BROWSERBASE_API_KEY" -a -n "$$BROWSERBASE_PROJECT_ID" || { echo "Set BROWSERBASE_API_KEY and BROWSERBASE_PROJECT_ID in .env"; exit 1; }
+	npx -y @browserbasehq/mcp-server-browserbase@2.4.3 --port 8931 \
+		--modelName openai/$(or $(BROWSER_MODEL),$(JUDGE_MODEL)) --modelApiKey "$$OPENAI_API_KEY"
 
 openapi: ## Export OpenAPI/Swagger spec to openapi.json
 	uv run python -m scripts.export_openapi openapi.json
@@ -116,14 +125,15 @@ disrupt: ## Cancel a flight, or delay it: make disrupt FLIGHT=B6616 DATE=2026-12
 		-H "x-console-user: dana@acme.example" -H "content-type: application/json" \
 		-d '{"date": "$(DATE)", $(if $(MINUTES),"type": "delay"$(comma) "minutes": $(MINUTES),"type": "cancel")}'; echo
 
-pi: ## Chat with the travel agent in Pi's terminal; CONTINUE=1 resumes the last chat, MODEL=gpt-6-luna tries another model (needs `make dev`)
+pi: ## Chat with the travel agent in Pi's terminal; CONTINUE=1 resumes the last chat, SESSION=<id> a given one, MODEL=gpt-6-luna tries another model (needs `make dev`)
 	@curl -fsS -o /dev/null http://localhost:8000/health || { echo "The backend isn't running on :8000: run make dev first"; exit 1; }
+	@$(if $(filter browserbase,$(BROWSER_MCP)),nc -z localhost 8931 2>/dev/null || { echo "Nothing is on :8931 for BROWSER_MCP=browserbase: run make browser first"; exit 1; })
 	@test -d recipes/travelagent/node_modules || pnpm --dir recipes/travelagent install
 	@# Recipes caches each MCP server's tool list; the backend's tools still change, so start fresh.
 	@rm -rf recipes/travelagent/.pi/mcp-catalogs
 	@# A new chat starts the judge's record of what was said afresh; CONTINUE=1 keeps it.
-	@$(if $(CONTINUE),true,docker compose exec -T postgres psql -U travel -q -c "DELETE FROM utterances WHERE thread_id = 'pi-local'")
-	@cd recipes/travelagent && $(if $(MODEL),AGENT_MODEL=$(if $(findstring /,$(MODEL)),,openai/)$(MODEL)) pnpm -s local $(if $(CONTINUE),--continue,"Get started")
+	@$(if $(CONTINUE)$(SESSION),true,docker compose exec -T postgres psql -U travel -q -c "DELETE FROM utterances WHERE thread_id = 'pi-local'")
+	@cd recipes/travelagent && BROWSER_MCP_URL=$(browser_mcp_url) $(if $(MODEL),AGENT_MODEL=$(if $(findstring /,$(MODEL)),,openai/)$(MODEL)) pnpm -s local $(if $(SESSION),--session $(SESSION),$(if $(CONTINUE),--continue,"Get started"))
 
 # Where Pi keeps make pi's chats: its working folder, with / as -.
 PI_SESSIONS := $(HOME)/.pi/agent/sessions/--$(subst /,-,$(patsubst /%,%,$(CURDIR)/recipes/travelagent))--

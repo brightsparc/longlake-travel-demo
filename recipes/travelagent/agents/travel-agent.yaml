@@ -1,5 +1,6 @@
 name: travel-agent
 description: Books employee work flights in chat, within the company travel policy.
+brand: Long Lake # the footer: "Long Lake <skill> · time"
 ai:
   model: openai/gpt-6.3-astra
   thinking_level: low
@@ -25,4 +26,5 @@ mcp:
       include: ["*"]
       exclude: [wait_for_decision] # the approval watcher's
     browser:
-      include: [start, navigate, extract, end]
+      # The mock's names, then the real Browserbase server's (BROWSER_MCP=browserbase).
+      include: [start, navigate, extract, end, browserbase_session_create, browserbase_stagehand_navigate, browserbase_stagehand_extract, browserbase_session_close]

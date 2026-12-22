@@ -13,3 +13,5 @@ node_modules/
 **/.pi/*.local.json
 *.tsbuildinfo
 .next/
+**/.pi/agents/
+**/.pi/mcp-catalogs/

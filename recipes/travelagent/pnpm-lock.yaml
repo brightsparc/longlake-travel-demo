@@ -24,8 +24,8 @@ importers:
         specifier: 1.10.0
         version: 1.10.0
       '@introspection-ai/recipes':
-        specifier: 0.76.0
-        version: 0.76.0(@earendil-works/pi-agent-core@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-ai@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-coding-agent@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-tui@1.10.0)(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(typebox@1.4.10)(zod@4.6.7)
+        specifier: 0.77.0
+        version: 0.77.0(@earendil-works/pi-agent-core@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-ai@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-coding-agent@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-tui@1.10.0)(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(typebox@1.4.10)(zod@4.6.7)
       '@opentelemetry/api':
         specifier: ^1.10.0
         version: 1.10.0
@@ -227,23 +227,23 @@ packages:
   '@iarna/toml@2.2.5':
     resolution: {integrity: sha512-trnsAYxU3xnS1gPHPyU961coFyLkh4gAD/0zQ5mymY4yOZ+CYvsPqUbOFSw0aDM4y0tV7tiFxL/1XfXPNC6IPg==}
 
-  '@introspection-ai/mcp-client-darwin-arm64@0.76.0':
-    resolution: {integrity: sha512-BQpqdFrenBr0JkZfAp6EXK7TsHgc695fb1FgxfsywhMId5kcMSSnnwBlKSER8o7Gpz8nC5Hkf/+atukINNJSVg==}
+  '@introspection-ai/mcp-client-darwin-arm64@0.77.0':
+    resolution: {integrity: sha512-A7hqgPV7FmJthDGVXvM8qTpXw2E5Ax8fvj06bUghhB3biYFJSyEQii8BoQZYqSbMBVBFgy1HGWeIJmEXhSBiMw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@introspection-ai/mcp-client-darwin-x64@0.76.0':
-    resolution: {integrity: sha512-h0cBdF5ldGLh1Bpdp56dk3kW6NJZbeWPlZl8zDrhRpOtH89ULfVEJUWOqsGuA9ekwBGQd9UNULpdztmEgly13g==}
+  '@introspection-ai/mcp-client-darwin-x64@0.77.0':
+    resolution: {integrity: sha512-oaJ0USeJCspkNxi68IQeNVmOkG60IG3eyh+lynMC17VbJeTSU+GsCp1hfSM2T/RND0aAA6qgcVPGyqqy8X6Wpg==}
     cpu: [x64]
     os: [darwin]
 
-  '@introspection-ai/mcp-client-linux-arm64@0.76.0':
-    resolution: {integrity: sha512-2PsgaRgvHs07WDfrfAl5gyMQasyAnVCY5ocErtx4lJ2CMbT3Xs7pcRJu2zGkQ3s4BQBAWWjUoXHJnnK4aRva4Q==}
+  '@introspection-ai/mcp-client-linux-arm64@0.77.0':
+    resolution: {integrity: sha512-2c+6ULCATDeg1HguI/E9e9XkUrIjdtib5rGRTKasU8z9O1PvdsJYkCZTL0Sl0gT1Tgk7GS5dkSAqmtoQcqwkyA==}
     cpu: [arm64]
     os: [linux]
 
-  '@introspection-ai/mcp-client-linux-x64@0.76.0':
-    resolution: {integrity: sha512-eiAl8328rrktAgPraXpdH2Xs0yN4qpstRoawPp3FYsC6R1/dlrJXKjRu4eR1y3x0EQm3A7ffYj/rmjZnN3luCA==}
+  '@introspection-ai/mcp-client-linux-x64@0.77.0':
+    resolution: {integrity: sha512-151QCdNP0z7smWRLzaKdIvuX6kJUEdcjpqcadej2FHy1Nq2Cny3nXcBBROUT9UygXaKHx+WEx3t3u+a6UF7IfA==}
     cpu: [x64]
     os: [linux]
 
@@ -297,8 +297,8 @@ packages:
     resolution: {integrity: sha512-6P01JdASicZHimfOCDwEp95z2oi32gg3PSSP9wJNG02LvMvRi9Oz61iwKVtwGRcrOr2pBC9+J7Kgfa6pb66yeA==}
     engines: {node: '>=24'}
 
-  '@introspection-ai/recipes@0.76.0':
-    resolution: {integrity: sha512-ZWbBqRAGyL9s5QEjufbGU2mskn2F3PQzQJ9BhBPmoD8ASkElyvUmPrMZNN4oHBebb6MLd6H6LlEhw5OUEliBrg==}
+  '@introspection-ai/recipes@0.77.0':
+    resolution: {integrity: sha512-Lv7sFL7uDcT95M8tTjR2RtxrJ3wdNlJq9aXrc3u0hrcszpQbfe1TJQchXQ1bQzKW6RF29jGUlzwyzMiIo6p9Fg==}
     engines: {node: '>=24'}
     peerDependencies:
       '@earendil-works/pi-agent-core': '>=1.1.0 <2.0.0'
@@ -2173,16 +2173,16 @@ snapshots:
 
   '@iarna/toml@2.2.5': {}
 
-  '@introspection-ai/mcp-client-darwin-arm64@0.76.0':
+  '@introspection-ai/mcp-client-darwin-arm64@0.77.0':
     optional: true
 
-  '@introspection-ai/mcp-client-darwin-x64@0.76.0':
+  '@introspection-ai/mcp-client-darwin-x64@0.77.0':
     optional: true
 
-  '@introspection-ai/mcp-client-linux-arm64@0.76.0':
+  '@introspection-ai/mcp-client-linux-arm64@0.77.0':
     optional: true
 
-  '@introspection-ai/mcp-client-linux-x64@0.76.0':
+  '@introspection-ai/mcp-client-linux-x64@0.77.0':
     optional: true
 
   '@introspection-ai/recipe-channel-slack@0.8.0(@earendil-works/pi-coding-agent@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7))(typebox@1.4.10)':
@@ -2249,7 +2249,7 @@ snapshots:
   '@introspection-ai/recipe-signature@0.1.0':
     optional: true
 
-  '@introspection-ai/recipes@0.76.0(@earendil-works/pi-agent-core@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-ai@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-coding-agent@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-tui@1.10.0)(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(typebox@1.4.10)(zod@4.6.7)':
+  '@introspection-ai/recipes@0.77.0(@earendil-works/pi-agent-core@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-ai@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-coding-agent@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7))(@earendil-works/pi-tui@1.10.0)(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(typebox@1.4.10)(zod@4.6.7)':
     dependencies:
       '@ag-ui/core': 1.0.6(zod@4.6.7)
       '@earendil-works/pi-agent-core': 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7)
@@ -2266,10 +2266,10 @@ snapshots:
       typebox: 1.4.10
       yaml: 2.9.1
     optionalDependencies:
-      '@introspection-ai/mcp-client-darwin-arm64': 0.76.0
-      '@introspection-ai/mcp-client-darwin-x64': 0.76.0
-      '@introspection-ai/mcp-client-linux-arm64': 0.76.0
-      '@introspection-ai/mcp-client-linux-x64': 0.76.0
+      '@introspection-ai/mcp-client-darwin-arm64': 0.77.0
+      '@introspection-ai/mcp-client-darwin-x64': 0.77.0
+      '@introspection-ai/mcp-client-linux-arm64': 0.77.0
+      '@introspection-ai/mcp-client-linux-x64': 0.77.0
       '@introspection-ai/recipe-channel-slack': 0.8.0(@earendil-works/pi-coding-agent@1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.4)(zod@4.6.7))(typebox@1.4.10)
       '@introspection-ai/recipe-documents-docx': 0.6.0
       '@introspection-ai/recipe-documents-html': 0.1.0

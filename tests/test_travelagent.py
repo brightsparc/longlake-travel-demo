@@ -85,7 +85,11 @@ async def test_mcp_tools_match_the_recipe(server_id: str, travel_settings: Trave
     server = services.travel_mcp if server_id == "travel" else services.browser_mcp
     package = json.loads(Path("recipes/travelagent/package.json").read_text())
     declared = {s["id"]: s["tools"]["include"] for s in package["pi"]["mcp"]["servers"]}
-    assert {tool.name for tool in await server.list_tools()} == set(declared[server_id])
+    served = {tool.name for tool in await server.list_tools()}
+    if server_id == "browser":  # The recipe also lists the real Browserbase server's tools.
+        assert served <= set(declared[server_id])
+    else:
+        assert served == set(declared[server_id])
 
 
 def test_seeding_again_keeps_changes_to_people(database: Database) -> None:

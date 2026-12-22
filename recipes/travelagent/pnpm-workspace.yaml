@@ -2,3 +2,9 @@
 allowBuilds:
   esbuild: false
   protobufjs: false
+minimumReleaseAgeExclude:
+  - '@introspection-ai/mcp-client-darwin-arm64@0.77.0'
+  - '@introspection-ai/mcp-client-darwin-x64@0.77.0'
+  - '@introspection-ai/mcp-client-linux-arm64@0.77.0'
+  - '@introspection-ai/mcp-client-linux-x64@0.77.0'
+  - '@introspection-ai/recipes@0.77.0'

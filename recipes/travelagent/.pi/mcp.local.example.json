@@ -12,7 +12,7 @@
     {
       "id": "browser",
       "transport": "streamable_http",
-      "url": "http://localhost:8000/v1/browserbase/mcp"
+      "url": "${BROWSER_MCP_URL}"
     }
   ]
 }
