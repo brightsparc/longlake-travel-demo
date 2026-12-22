@@ -6,7 +6,6 @@ It can only send a booking to a person. With no answer, the policy sends it to t
 import logging
 import math
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,19 +15,6 @@ import yaml
 from app.travelagent.settings import TravelSettings
 
 logger = logging.getLogger(__name__)
-
-CITIES = {"SFO": "San Francisco", "JFK": "New York", "LHR": "London"}
-
-
-def _shown(flight: dict[str, Any]) -> dict[str, Any]:
-    """The flight as a person would say it: models misjudge raw timestamps and codes."""
-    times = {
-        name: f"{datetime.fromisoformat(flight[name]):%A %d %B %Y, %H:%M} local time"
-        for name in ("depart", "arrive")
-    }
-    places = {name: f"{CITIES[flight[name]]} ({flight[name]})" for name in ("from", "to")}
-    price = {"total_cents": f"${flight['total_cents'] / 100:,.2f}"}
-    return {**flight, **times, **places, **price, "cabin": flight["cabin"].replace("_", " ")}
 
 
 class Judge:
@@ -40,7 +26,7 @@ class Judge:
 
     def ask(self, words: list[str], flight: dict[str, Any], replaces: str | None) -> dict[str, int]:
         """The chance, in percent, that each question's answer is yes. Empty if it can't say."""
-        shown = _shown(flight)
+        shown = {**flight, "total_cents": f"${flight['total_cents'] / 100:,.2f}"}
         listed = "\n".join(
             f"{name.replace('total_cents', 'price')}: {shown[name]}" for name in self._attributes
         )

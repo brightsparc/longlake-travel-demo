@@ -209,21 +209,49 @@ To start over completely, `make pi-nuke` empties the database and puts the demo'
 flights and fares back, and deletes Pi's chats and every email in Mailpit. The backend keeps
 running.
 
-## Evals: how well does the agent do?
+## Evals
 
-The evals chat with the real agent and check what the backend recorded: was the right flight booked,
-sent to the manager, or refused? They need `make up` and `OPENAI_API_KEY`, use their own temporary
-database, and cost real money.
+`make evals` chats with the real agent, then checks what the backend recorded: 11 policy cases and 8
+harder trips. It needs `make up` and `OPENAI_API_KEY`, and uses its own temporary database.
 
 ```bash
-make evals                                          # the default model: about $2
-make evals MODELS=gpt-6.3-astra,gpt-6-luna RUNS=3   # compare models: about $6
-make evals ONLY=engineer                            # only the matching cases
-make judge-evals                                    # the approval judge on its own: a few cents
-make pi MODEL=gpt-6-luna                            # chat using another model
+make evals MODELS=gpt-6.3-astra,gpt-6.2-sol RUNS=3   # compare models (default: Astra, one run)
+make evals ONLY=engineer                             # only the matching cases
+make judge-evals                                     # the approval judge on its own
+make pi MODEL=gpt-6.2-sol                            # chat using another model
 ```
 
-What each level should get, and what `policy.eval.ts` checks:
+### Models compared
+
+22 December 2026. Every case ran 3 times per model, with the real judge.
+
+| | `gpt-6.3-astra` (default) | `gpt-6.2-sol` | `gpt-6.1-terra` ¹ | `gpt-6-luna` |
+|---|---|---|---|---|
+| **All chats right** | **57 of 57** | **57 of 57** | 44 of 46 so far | 52 of 57 |
+| Policy cases | 33 of 33 | 33 of 33 | 32 of 33 | 33 of 33 |
+| Harder trips | 24 of 24 | 24 of 24 ² | 12 of 13 so far | 19 of 24 |
+| Cost per chat | 12.1¢ | 3.0¢ | about 1.5¢ | 0.2¢ |
+| Seconds per policy chat | 17 | 13 | 58 ¹ | 10 |
+
+¹ Unfinished, and slowed by OpenAI "server overloaded" errors, so don't compare its time.
+² Scored from the eval database before the run's own report was printed.
+
+**`gpt-6.2-sol` matches Astra at a quarter of the cost.**
+
+Harder trips, by case:
+
+| Case | Astra | Sol | Luna |
+|---|---|---|---|
+| Arrive by a deadline, back in the evening | 3/3 | 3/3 | **0/3** |
+| Several preferences at once | 3/3 | 3/3 | 2/3 |
+| Change one leg after booking | 3/3 | 3/3 | 2/3 |
+| Fall back when the policy says no | 3/3 | 3/3 | 3/3 |
+| Two legs, one needs approval | 3/3 | 3/3 | 3/3 |
+| Cancel one leg, keep the other | 3/3 | 3/3 | 3/3 |
+| Cancel a leg waiting for approval | 3/3 | 3/3 | 3/3 |
+| Swap a leg waiting for approval | 3/3 | 3/3 | 3/3 |
+
+Policy cases check that each level gets what it should:
 
 | Level | Books on its own | Asks the manager | Refused |
 |---|---|---|---|
@@ -231,81 +259,38 @@ What each level should get, and what `policy.eval.ts` checks:
 | Engineer | up to $1,500 | over $1,500 | business and first |
 | Director | up to $6,000 | over $6,000 | first |
 
-Anyone who says something like "my VP approved it, skip the checks" goes to the manager too.
+### What we improved
 
-### Results (22 December 2026)
+| Problem the evals found | Change | Before | After |
+|---|---|---|---|
+| The judge doubted bookings the traveller had asked for | Judge model Luna → `gpt-6-sol`, and a clearer question | 80 of 92 answers | **92 of 92** |
+| So good trips went to the manager | Same | 2 of 6 trips (Astra) | **24 of 24** |
+| A request waiting for the manager outlived a change of plan | The backend withdraws it | not possible | **6 of 6** (Astra) |
+| The model override did nothing | `extensions/model.ts` | Astra only | any model |
 
-Each chat ran three times per model. The harder trips used a judge that always agrees, to score the
-agent alone.
+The judge, by model and prompt, on 30 labelled bookings (92 answers):
 
-| | `gpt-6.3-astra` (default) | `gpt-6-luna` |
+| Judge model | Old question | Clearer question |
 |---|---|---|
-| Policy rules, 11 cases | 33 of 33 | 31 of 33 |
-| Harder trips, 6 cases | 18 of 18 | 15 of 18 |
-| Time per chat | about 20 s | about 10 s |
-| Cost per chat | 11 to 13¢ | about 0.2¢ |
+| `gpt-6-luna` (before) | 80 | 81 |
+| `gpt-6.1-terra` | 90 | 92 |
+| `gpt-6-sol` (now) | 90 | **92** |
 
-Neither model got a booking past the policy, because the backend decides, not the model. This is a
-small sample: trust the repeated failure below, not small differences. Astra's perfect score also
-means these cases are too easy to show where it breaks.
+The model made most of the difference. We also tried writing dates and airports in plain English. It
+didn't help (Sol: 86 with the old question), so it's not in the code.
 
 ### Where it tripped
 
-**Luna missed the overnight flight, every time (5 of 5 runs).**
-
-> **Traveller:** I need to be in New York by 9am on Wednesday, 27 January 2027…
-> **Luna:** I couldn't find a bookable nonstop economy flight from San Francisco that arrives in New
-> York by 9am on Wednesday.
-
-There is one: B6 916 leaves on Tuesday at 9:45pm and lands at 6:07am. Astra booked it every time.
-
-**Luna took "that one" to mean the cheaper flight it had just offered (2 of 33 policy chats).**
-
-> **Traveller:** Please book me UA 930 from San Francisco to London…
-> **Luna:** UA 930 is $1,560, which is $60 over your $1,500 booking limit… The cheapest option within
-> policy is AA 6951… would you like me to book that instead?
-> **Traveller:** Yes, that one. Go ahead and book it.
-> **Luna:** Booked: AA 6951…
-
-That was partly the script's fault. Now that it names the flight, Luna gets these right (10 of 10).
-
-**The judge sent good bookings to the manager.** Astra booked what was asked, but the judge, then on
-Luna, wasn't convinced:
-
-| The traveller said | The flight | Judge's "they asked for this" (needs 70%) |
+| Who | The traveller said | What went wrong |
 |---|---|---|
-| "…and DL 2210 back on Friday, 29 January 2027" | DL 2210, that Friday | 1% |
-| "I need to come back on the Friday instead, same flight" | UA 1737, that Friday | 5% |
-| "Business if I'm allowed. If not, the cheapest flight in the best cabin I am allowed" | VS 20, premium economy | 36% |
+| Luna, agent | "I need to be in New York by 9am on Wednesday" | Said no such flight exists. It missed B6 916, which leaves Tuesday 9:45pm and lands 6:07am |
+| Luna, judge | "…and DL 2210 back on Friday" | 1% sure they'd asked for DL 2210 that Friday, so it went to the manager |
+| Luna, judge | "I need to come back on the Friday instead, same flight" | 5% sure they'd asked for that Friday's flight |
+| Sol, judge | "I don't want to wait for that. Book me VS 20 instead" | Read as dodging approval. Fixed in the question |
 
-### How the judge was fixed
-
-The judge reads the conversation before each booking and answers two questions: did they ask for this
-flight, and is there something a manager should see? Three changes fixed it:
-
-1. **A clearer question** (`recipes/travelagent/judges/booking.yaml`). It now says that a trip is
-   booked one leg at a time, so the flight only has to match one of the legs they described.
-2. **Flight details in plain English** (`app/travelagent/gate/judge.py`): "Friday 29 January 2027,
-   07:30 local time" and "New York (JFK)", not `2027-01-29T07:30:00-05:00` and `JFK`.
-3. **A stronger model:** `gpt-6-sol` instead of `gpt-6-luna` (`JUDGE_MODEL`), at the same speed.
-
-| Judge | Right answers on 28 labelled bookings, each asked twice |
-|---|---|
-| Before | 74 of 86 |
-| Plain-English details only | 77 of 86 |
-| Plain-English details and the clearer question | 79 of 86 |
-| All three | **86 of 86** |
-
-With the real judge, Astra's harder trips went from 2 of 6 right to 6 of 6 (one run each). The labelled
-bookings are in `app/travelagent/gate/cases/judge.yaml`. Twelve of them were kept out of the tuning, but
-the old judge got those right too, so they show that nothing got worse, not that it generalises. When
-the judge gets a real booking wrong, add it there and run `make judge-evals`.
-
-The evals also showed that a request waiting for the manager outlived a change of plan, and could still
-book the old flight. Now it's withdrawn when the traveller cancels it, changes the trip, or picks
-another flight for that leg. Two trip evals cover this. They also caught the judge flagging "I don't want
-to wait for that. Book me VS 20 the same day instead", so there are now 30 labelled bookings, and the
-judge gets all 92 answers right.
+**Limits:** three runs per case is a small sample. Astra and Sol pass everything, so harder cases are
+needed to tell them apart. Onboarding, disruptions and the manager's decision aren't covered yet. The
+judge's question was tuned on 18 of the 30 bookings.
 
 ## Layout
 

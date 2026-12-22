@@ -59,13 +59,7 @@ def test_an_invalid_policy_stops_startup(tmp_path: Path) -> None:
 
 FLIGHT: dict[str, Any] = dict.fromkeys(
     yaml.safe_load((RECIPE / "judges" / "booking.yaml").read_text())["attributes"], "x"
-) | {
-    "from": "SFO",
-    "to": "JFK",
-    "depart": "2027-01-29T08:30:00-08:00",
-    "arrive": "2027-01-29T17:00:00-05:00",
-    "total_cents": 35600,
-}
+) | {"total_cents": 35600}
 
 
 def answer(token: str, logprob: float) -> httpx.Response:
