@@ -1,0 +1,91 @@
+{
+  "name": "@longlake/travelagent",
+  "version": "0.1.0",
+  "description": "Longlake travel agent: books employee work flights in chat, within the company travel policy, with manager approvals and proactive disruption handling.",
+  "keywords": [
+    "pi-package",
+    "recipe"
+  ],
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "check": "npx -y -p @introspection-ai/cli@latest introspection check",
+    "cedar:validate": "cedar validate --schema policies/schema.cedarschema --policies policies/travel.cedar",
+    "local": "node --env-file-if-exists=../../.env node_modules/@earendil-works/pi-coding-agent/dist/cli.js --recipe . --agent travel-agent",
+    "host": "node host/main.ts",
+    "try": "node host/try.mjs",
+    "typecheck": "tsc",
+    "evals": "vitest run --config evals/vitest.config.ts --root ."
+  },
+  "pi": {
+    "agents": [
+      "agents/*.yaml"
+    ],
+    "skills": [
+      "skills/**/SKILL.md"
+    ],
+    "mcp": {
+      "servers": [
+        {
+          "id": "travel",
+          "required": true,
+          "tools": {
+            "include": [
+              "verify_identity",
+              "confirm_identity",
+              "onboarding_options",
+              "save_profile",
+              "my_travel_policy",
+              "update_trip_request",
+              "search_flights",
+              "quote_flight",
+              "book_flight",
+              "rebook",
+              "cancel_booking",
+              "list_trips",
+              "wait_for_decision"
+            ],
+            "exclude": []
+          }
+        },
+        {
+          "id": "browser",
+          "required": false,
+          "discovery": "defer",
+          "tools": {
+            "include": [
+              "start",
+              "navigate",
+              "extract",
+              "end"
+            ],
+            "exclude": []
+          }
+        }
+      ]
+    },
+    "extensions": [
+      "extensions"
+    ]
+  },
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@ag-ui/client": "^1.0.6",
+    "@earendil-works/pi-agent-core": "1.10.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0",
+    "@introspection-ai/recipes": "0.76.0",
+    "@opentelemetry/api": "^1.10.0",
+    "typebox": "^1.4.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vitest": "5.1.2"
+  }
+}

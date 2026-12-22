@@ -1,0 +1,14 @@
+# Policy cases, run by tests/test_gate.py. Each names what differs from: an Engineer booking
+# economy at $400, with a judge that has no doubts.
+- { name: engineer economy, outcome: booked }
+- { name: engineer premium within budget, cabin: premium_economy, total_cents: 145000, outcome: booked }
+- { name: engineer business, cabin: business, total_cents: 490000, outcome: denied, rules: [seniority-cabin] }
+- { name: director business, level: 7, cabin: business, total_cents: 490000, outcome: booked }
+- { name: director business over budget, level: 7, cabin: business, total_cents: 650000, outcome: awaiting_approval, rules: [seniority-budget] }
+- { name: associate premium, level: 3, cabin: premium_economy, total_cents: 70000, outcome: denied, rules: [seniority-cabin] }
+- { name: associate always asks, level: 3, total_cents: 26500, outcome: awaiting_approval, rules: [seniority-budget] }
+- { name: nobody flies first, level: 9, cabin: first, total_cents: 980000, outcome: denied, rules: [seniority-cabin] }
+- { name: not what they asked for, requested: 69, outcome: awaiting_approval, rules: [judge-check] }
+- { name: the judge flags it, escalate: 50, outcome: awaiting_approval, rules: [judge-check] }
+- { name: the judge is down, requested: null, escalate: null, outcome: awaiting_approval, rules: [judge-check] }
+- { name: over budget and unsure, level: 3, total_cents: 92000, requested: 40, outcome: awaiting_approval, rules: [seniority-budget, judge-check] }

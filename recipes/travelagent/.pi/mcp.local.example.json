@@ -1,0 +1,18 @@
+{
+  "servers": [
+    {
+      "id": "travel",
+      "transport": "streamable_http",
+      "url": "http://localhost:8000/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AGENT_SERVICE_TOKEN}",
+        "X-Travel-Thread": "pi-local"
+      }
+    },
+    {
+      "id": "browser",
+      "transport": "streamable_http",
+      "url": "http://localhost:8000/v1/browserbase/mcp"
+    }
+  ]
+}

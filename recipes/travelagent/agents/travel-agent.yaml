@@ -1,0 +1,28 @@
+name: travel-agent
+description: Books employee work flights in chat, within the company travel policy.
+ai:
+  model: openai/gpt-6.3-astra
+  thinking_level: low
+tools:
+  # read: only for the skills (extensions/skills-only.ts). Pi offers skills only to an agent
+  # that can read files.
+  - read
+  - today
+  - ask_user_question
+subagents:
+  - approval-watcher
+skills:
+  - onboarding
+  - trip-intake
+  - flight-search
+  - booking
+  - approvals
+  - disruptions
+mcp:
+  mode: tools
+  servers:
+    travel:
+      include: ["*"]
+      exclude: [wait_for_decision] # the approval watcher's
+    browser:
+      include: [start, navigate, extract, end]

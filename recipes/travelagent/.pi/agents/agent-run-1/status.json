@@ -1,0 +1,63 @@
+{
+  "id": "agent-run-1",
+  "agent": "approval-watcher",
+  "label": "BA 286 2026-12-25",
+  "prompt": "Approval 01a29f58-1924-7b6c-9399-cef2b0c44e95, for BA 286 SFO to LHR on 2026-12-25.",
+  "status": "completed",
+  "startedAt": "2026-12-22T20:01:22.958Z",
+  "completedAt": "2026-12-22T20:02:04.030Z",
+  "output": "Booked BA 286 2026-12-25, confirmation 85EHLL. Dana Lee approved it.",
+  "toolCalls": [
+    {
+      "id": "call_19e98a7124ce42a4aec2da6c0aadf7fc|fc_0c807fb88ce7317f016b2ad714255087d0957d478532b25162",
+      "name": "mcp_travel_wait_for_decision_d928544d9a",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:01:24.462Z",
+      "completedAt": "2026-12-22T20:01:34.482Z",
+      "output": "{\"next\":\"call wait_for_decision again\",\"status\":\"pending\"}"
+    },
+    {
+      "id": "call_699b7fcdc2d34fd7b2d70a6944bcfba6|fc_0c807fb88ce7317f016b2ad720261487d0b52e91fb4a1bc9e0",
+      "name": "mcp_travel_wait_for_decision_d928544d9a",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:01:36.485Z",
+      "completedAt": "2026-12-22T20:01:46.499Z",
+      "output": "{\"next\":\"call wait_for_decision again\",\"status\":\"pending\"}"
+    },
+    {
+      "id": "call_7887f24adf6543268dd263250eb1415d|fc_0c807fb88ce7317f016b2ad72c00b487d0ba34b48628166a2e",
+      "name": "mcp_travel_wait_for_decision_d928544d9a",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:01:48.339Z",
+      "completedAt": "2026-12-22T20:01:58.355Z",
+      "output": "{\"approver\":\"Dana Lee\",\"next\":\"quote_flight this offer_id, then book_flight with the new quote\",\"note\":null,\"offer_id\":\"of_BA286_2026-12-25_economy\",\"status\":\"approved\",\"trip_request_id\":\"01a29f57-f6ab-7ce1-93df-1cb0e9afe51d\"}"
+    },
+    {
+      "id": "call_fb9d089f873a46f28d8778824aec3666|fc_0c807fb88ce7317f016b2ad737cc1887d08da5226f8c481e30",
+      "name": "mcp_travel_quote_flight_68db4ad1f9",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:02:00.010Z",
+      "completedAt": "2026-12-22T20:02:00.025Z",
+      "output": "{\"arrive\":\"2026-12-26T11:05:00Z\",\"block_minutes\":640,\"cabin\":\"economy\",\"depart\":\"2026-12-25T16:25:00-08:00\",\"expires_at\":\"2026-12-22T20:17:00+00:00\",\"flight\":\"BA 286\",\"from\":\"SFO\",\"offer_id\":\"of_BA286_2026-12-25_economy\",\"quote_id\":\"01a29f58-b2d4-799a-8c77-26cc86f06d85\",\"status\":\"ok\",\"stops\":0,\"to\":\"LHR\",\"total_cents\":92000}"
+    },
+    {
+      "id": "call_9600ac89aa1f4ecfa5c20bc28814d169|fc_0c807fb88ce7317f016b2ad739529c87d0a9c948c8de9c9a03",
+      "name": "mcp_travel_book_flight_827e06de0c",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:02:01.966Z",
+      "completedAt": "2026-12-22T20:02:02.639Z",
+      "output": "{\"booking\":{\"arrive\":\"2026-12-26T11:05:00Z\",\"block_minutes\":640,\"cabin\":\"economy\",\"depart\":\"2026-12-25T16:25:00-08:00\",\"flight\":\"BA 286\",\"flight_status\":\"on time\",\"from\":\"SFO\",\"id\":\"01a29f58-bd02-7349-b436-9e86344ff0ca\",\"pnr\":\"85EHLL\",\"status\":\"booked\",\"stops\":0,\"to\":\"LHR\",\"total_cents\":92000},\"status\":\"booked\"}"
+    }
+  ],
+  "usage": {
+    "input": 2370,
+    "output": 320,
+    "cacheRead": 2283,
+    "cacheWrite": 1480,
+    "cost": 0.04747319999999999
+  },
+  "pricing": {
+    "subscription": false,
+    "priced": true
+  }
+}

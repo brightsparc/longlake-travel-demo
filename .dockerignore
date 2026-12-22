@@ -1,0 +1,6 @@
+*
+!app
+!db/queries
+!pyproject.toml
+!uv.lock
+**/__pycache__

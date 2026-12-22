@@ -1,0 +1,25 @@
+# Which travel MCP tools the policy gate checks, and how each becomes a Cedar
+# request. Tools not listed here (identity, searches, reads, cancel) aren't
+# governed by policy; they're scoped to the session's user.
+#
+# The gate takes the user's seniority level from the database. For
+# booking.reserve it also evaluates booking.autobook (see README.md).
+mcp:
+  travel:
+    - include: [quote_flight]
+      action: flight.quote
+      resource:
+        type: Flight
+        # The gate fills the flight's attributes from the inventory.
+        attribute_map:
+          offer_id: /offer_id
+    - include: [book_flight, rebook]
+      action: booking.reserve
+      context: [judgement]
+      judge: booking
+      resource:
+        type: Flight
+        # The gate loads the stored quote by id and fills the flight's attributes
+        # from it, so the agent can't alter them.
+        attribute_map:
+          quote_id: /quote_id

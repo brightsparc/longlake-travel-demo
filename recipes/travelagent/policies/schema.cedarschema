@@ -1,0 +1,37 @@
+// What the backend's policy gate gives these policies.
+//
+// principal: the verified user, with their seniority level's two properties.
+// resource:  the flight being quoted or booked, from the inventory or the stored quote.
+// context:   the judge's answers (judgement), as percentages.
+//
+// Cabins are ranks, because Cedar can't order strings:
+//   1 economy, 2 premium economy, 3 business, 4 first.
+
+entity Seniority {
+  title: String,
+  max_cabin: Long,      // highest cabin rank this level may book
+  budget_cents: Long,   // most one booking may cost without approval
+};
+
+entity User {
+  level?: Long,
+  seniority?: Seniority,
+};
+
+entity Flight {
+  flight?: String,
+  cabin_rank?: Long,
+  total_cents?: Long,
+};
+
+type Judgement = { requested?: Long, escalate?: Long };
+
+action "flight.quote" appliesTo { principal: [User], resource: [Flight], context: {} };
+
+// reserve: may it be booked at all? autobook: may it be booked with no one asked?
+action "booking.reserve" appliesTo {
+  principal: [User], resource: [Flight], context: { judgement?: Judgement }
+};
+action "booking.autobook" appliesTo {
+  principal: [User], resource: [Flight], context: { judgement?: Judgement }
+};

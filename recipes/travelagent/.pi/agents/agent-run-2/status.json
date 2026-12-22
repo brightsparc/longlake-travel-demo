@@ -1,0 +1,47 @@
+{
+  "id": "agent-run-2",
+  "agent": "approval-watcher",
+  "label": "VS 20 2026-12-25",
+  "prompt": "Approval 01a29f60-b4ef-79e8-89d3-88fe1aa4a282, for VS 20 SFO to LHR on 2026-12-25. Replacement for cancelled BA 286 booking 01a29f58-bd02-7349-b436-9e86344ff0ca.",
+  "status": "completed",
+  "startedAt": "2026-12-22T20:10:47.553Z",
+  "completedAt": "2026-12-22T20:11:06.401Z",
+  "output": "Booked VS 20 2026-12-25, confirmation C3FNYD. Dana Lee approved it.",
+  "toolCalls": [
+    {
+      "id": "call_b5881b965eea4d808635b4691020feba|fc_099185f27ae32a95016b2ad9492a5887d198583de0e8d25090",
+      "name": "mcp_travel_wait_for_decision_d928544d9a",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:10:49.480Z",
+      "completedAt": "2026-12-22T20:10:59.505Z",
+      "output": "{\"approver\":\"Dana Lee\",\"next\":\"quote_flight this offer_id, then book_flight with the new quote\",\"note\":null,\"offer_id\":\"of_VS20_2026-12-25_economy\",\"status\":\"approved\",\"trip_request_id\":\"01a29f57-f6ab-7ce1-93df-1cb0e9afe51d\"}"
+    },
+    {
+      "id": "call_4c32d3e00e214b9b965721cdaedf506b|fc_099185f27ae32a95016b2ad9551af087d191d8bd945932c219",
+      "name": "mcp_travel_quote_flight_68db4ad1f9",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:11:01.306Z",
+      "completedAt": "2026-12-22T20:11:01.340Z",
+      "output": "{\"arrive\":\"2026-12-26T12:02:00Z\",\"block_minutes\":642,\"cabin\":\"economy\",\"depart\":\"2026-12-25T17:20:00-08:00\",\"expires_at\":\"2026-12-22T20:26:01+00:00\",\"flight\":\"VS 20\",\"from\":\"SFO\",\"offer_id\":\"of_VS20_2026-12-25_economy\",\"quote_id\":\"01a29f60-f554-797c-8efa-6c8e7b455d0b\",\"status\":\"ok\",\"stops\":0,\"to\":\"LHR\",\"total_cents\":86000}"
+    },
+    {
+      "id": "call_f8eb56075d19475988982c084504a45b|fc_099185f27ae32a95016b2ad956bd7887d1885ffaf35f1ec296",
+      "name": "mcp_travel_book_flight_827e06de0c",
+      "status": "completed",
+      "startedAt": "2026-12-22T20:11:03.358Z",
+      "completedAt": "2026-12-22T20:11:04.892Z",
+      "output": "{\"booking\":{\"arrive\":\"2026-12-26T12:02:00Z\",\"block_minutes\":642,\"cabin\":\"economy\",\"depart\":\"2026-12-25T17:20:00-08:00\",\"flight\":\"VS 20\",\"flight_status\":\"on time\",\"from\":\"SFO\",\"id\":\"01a29f61-032c-79eb-b3f4-16b6e78abaa9\",\"pnr\":\"C3FNYD\",\"status\":\"booked\",\"stops\":0,\"to\":\"LHR\",\"total_cents\":86000},\"status\":\"booked\"}"
+    }
+  ],
+  "usage": {
+    "input": 1611,
+    "output": 210,
+    "cacheRead": 1093,
+    "cacheWrite": 1328,
+    "cost": 0.0350052
+  },
+  "pricing": {
+    "subscription": false,
+    "priced": true
+  }
+}

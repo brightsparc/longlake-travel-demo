@@ -1,0 +1,135 @@
+# Everything except OpenBot, which is a desktop app. Design: docs/design/spec.md §8.
+# Ports are published on this machine only: most endpoints have no authentication yet.
+name: longlake
+
+x-python-build: &python-build
+  context: .
+  dockerfile: docker/backend.Dockerfile
+
+# The password is only for this machine: the database is not reachable from outside it.
+x-database-url: &database-url postgres://travel:travel@postgres:5432/travel?sslmode=disable
+
+# The backend on this machine's port 8000: `make dev`, or the `backend` service below.
+x-backend-url: &backend-url http://host.docker.internal:8000
+
+x-healthcheck: &healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 30s
+  start_interval: 1s
+
+services:
+  postgres:
+    image: postgres:19.0-alpine
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    environment: { POSTGRES_USER: travel, POSTGRES_PASSWORD: travel, POSTGRES_DB: travel }
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:
+      <<: *healthcheck
+      # Over TCP: the first start runs a temporary server that listens only on the socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "travel"]
+
+  migrate: # Runs `dbmate up`, then exits
+    image: amacneil/dbmate:2.39.0
+    command: ["--no-dump-schema", "up"]
+    environment: { DATABASE_URL: *database-url }
+    volumes: ["./db:/db"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  # Our own apps are in the `apps` profile, so `make up` leaves them out and `make up-all` starts them.
+  backend: # Normally runs outside Docker: `make dev`
+    profiles: ["apps"]
+    build: *python-build
+    ports: ["127.0.0.1:8000:8000"]
+    env_file: .env
+    environment:
+      DATABASE_URL: *database-url
+      RECIPE_DIR: /recipe
+      AGENT_URL: http://agent:8787/
+      SMTP_URL: smtp://mailpit:1025
+      CONSOLE_URL: ${CONSOLE_URL:-http://localhost:3000}
+      JUDGE_BASE_URL: ${JUDGE_BASE_URL:-https://api.openai.com/v1}
+      OPENBOT_WEBHOOK_URL: ${OPENBOT_WEBHOOK_URL:-}
+    volumes: ["./recipes/travelagent:/recipe:ro"]
+    depends_on:
+      mailpit: { condition: service_started }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *healthcheck
+      # The slim image has no curl.
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health')"]
+
+  agent: # The chat server
+    profiles: ["apps"]
+    build: { context: recipes/travelagent, dockerfile: host/Dockerfile }
+    init: true
+    ports: ["127.0.0.1:8787:8787"]
+    env_file: .env
+    environment:
+      SESSIONS_DIR: /data/sessions
+      TRAVEL_MCP_URL: http://host.docker.internal:8000/v1/mcp
+      BROWSER_MCP_URL: ${BROWSER_MCP_URL:-http://host.docker.internal:8000/v1/browserbase/mcp}
+      BACKEND_URL: *backend-url
+      AGENT_PORT: 8787
+    volumes: ["./.data:/data"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8787/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+  console: # The admin site. In development: `make console`
+    profiles: ["apps"]
+    build: ./console
+    ports: ["127.0.0.1:${CONSOLE_PORT:-3000}:8100"]
+    env_file: .env
+    # PORT: .env sets it to 8000, for the backend.
+    environment: { BACKEND_URL: *backend-url, PORT: 8100 }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8100/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "/mailpit", "readyz"]
+
+  pgadmin: # Browse the database. Opens without a login, so it must stay on this machine.
+    image: dpage/pgadmin4:9.20
+    ports: ["127.0.0.1:${PGADMIN_PORT:-5050}:80"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: travel@longlake.example.com
+      PGADMIN_DEFAULT_PASSWORD: travel
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    configs:
+      - { source: pgadmin-servers, target: /pgadmin4/servers.json }
+      # libpq ignores a password file that others can read. 5050 is pgAdmin's user.
+      - { source: pgadmin-password, target: /pgpass, uid: "5050", mode: 0600 }
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost/misc/ping"]
+
+  chromium: # Stretch goal: BROWSER_MCP=chromium
+    # Browserless publishes only to GHCR, and has no version tags we follow: pinned by digest.
+    image: ghcr.io/browserless/chromium@sha256:8af1171eb52987beb78e536a066c90f3f494fe251ebd6e823708f82c097c2b1a
+    profiles: ["chromium"]
+    ports: ["127.0.0.1:9222:9222"]
+    environment: { PORT: 9222 }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:9222/json/version"]
+
+configs:
+  pgadmin-servers:
+    content: |
+      {"Servers": {"1": {"Name": "travel", "Group": "longlake", "Host": "postgres", "Port": 5432,
+        "Username": "travel", "MaintenanceDB": "travel",
+        "ConnectionParameters": {"sslmode": "disable", "passfile": "/pgpass"}}}}
+  pgadmin-password:
+    content: "postgres:5432:*:travel:travel"
+
+volumes:
+  postgres:

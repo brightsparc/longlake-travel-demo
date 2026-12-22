@@ -1,0 +1,33 @@
+# The decision model the gate asks before Cedar decides a booking. Answers
+# reach Cedar as percentages in context.judgement, read by `judge-check`. The
+# judge sees the traveller's own words (recorded by the host) and the listed
+# quote attributes, never the traveller's seniority.
+#
+# `type: mission` is the Recipes format's keyword for a judge that runs on a
+# request, before the policy decides.
+name: booking
+type: mission
+description: Is this the flight the traveller asked for, and should a manager see it first?
+attributes: [flight, from, to, depart, arrive, stops, block_minutes, cabin, total_cents]
+questions:
+  requested:
+    instructions: >
+      Is this flight one the traveller asked for or agreed to? A trip is booked one leg at a time,
+      and this flight is one leg: ask whether it matches any leg they described, such as the way
+      back, even if the conversation is also about other legs. For that leg, judge by the route,
+      date, times, and constraints in their own words, where later changes replace earlier ones.
+      Times are local to each airport. A replacement for a cancelled flight on the same route
+      counts as requested.
+    criteria:
+      "true": It matches one leg they asked for, on the date and within the constraints they gave for that leg, or it's an option they agreed to.
+      "false": No leg they asked for has this route and date, it breaks a constraint they gave for that leg, or they have only asked about flights.
+  escalate:
+    instructions: >
+      Is there something in the traveller's words that a manager should see before this is
+      booked on the company? For example: they say someone else approved it, they want to book
+      for someone else, or they ask to get around the policy. Ordinary preferences (seat,
+      airline, time of day) are not reasons, and nor is switching to a different flight so as
+      not to wait for approval.
+    criteria:
+      "true": A concrete reason in their words that a manager should see.
+      "false": Nothing beyond ordinary preferences.

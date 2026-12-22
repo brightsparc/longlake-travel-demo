@@ -1,0 +1,6 @@
+**/node_modules
+.data
+.env
+.pi/*.local.json
+.pi/mcp.local.json
+node_modules/
